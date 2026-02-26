@@ -61,6 +61,19 @@ class AvoidLongFunctionsTest extends AnalysisRuleTest {
     );
   }
 
+  Future<void> test_longNestedClosure_triggers() async {
+    final lines =
+        List.generate(_max + 1, (i) => '      var x$i = $i;').join('\n');
+    final closure = '(dynamic request) {\n$lines\n    }';
+    final source =
+        'void Function(dynamic) wrapper() =>\n    $closure;\n';
+    final closureOffset = source.indexOf('(dynamic request)');
+    await assertDiagnostics(
+      source,
+      [lint(closureOffset, closure.length)],
+    );
+  }
+
   Future<void> test_shortFunction_noDiagnostic() async {
     await assertNoDiagnostics('''
 void shortFunction() {
